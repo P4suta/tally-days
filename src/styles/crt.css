@@ -1,0 +1,141 @@
+/*
+ * crt.css — CRT モニター風 4 層 overlay と phosphor テキスト用ユーティリティ。
+ *
+ * すべて pointer-events: none で position: fixed inset:0、z-index 100 に貼られる。
+ * Canvas 自体には CSS フィルタを掛けないので、Canvas 描画コストは増えない。
+ *
+ * Layers (下から上):
+ *   1. __scanlines  — 横 2px 間隔の暗線 (multiply 合成)
+ *   2. __flicker    — radial-gradient + screen 合成 + 不規則な opacity アニメ
+ *   3. __curvature  — inset box-shadow による凸面ガラス感
+ *   4. __vignette   — 角落ち radial-gradient
+ *
+ * `.glitch-inject.is-glitching` は SystemLog の cycle で一時的に付与される。
+ */
+
+.crt-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  overflow: hidden;
+}
+
+/* ── 1) 走査線 ── */
+.crt-overlay__scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    oklch(0% 0 0 / 0) 0,
+    oklch(0% 0 0 / 0) 2px,
+    oklch(0% 0 0 / 0.35) 3px,
+    oklch(0% 0 0 / 0) 4px
+  );
+  mix-blend-mode: multiply;
+  opacity: 0.55;
+}
+
+/* ── 2) フリッカー ── */
+.crt-overlay__flicker {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    oklch(90% 0.1 150 / 0.02) 0%,
+    oklch(90% 0.1 150 / 0.06) 60%,
+    oklch(90% 0.1 150 / 0.01) 100%
+  );
+  mix-blend-mode: screen;
+  animation: crt-flicker 7s steps(30, end) infinite;
+}
+
+@keyframes crt-flicker {
+  0%,
+  6%,
+  18%,
+  44%,
+  61%,
+  78%,
+  96%,
+  100% {
+    opacity: 0.9;
+  }
+  3%,
+  22%,
+  41%,
+  66%,
+  83% {
+    opacity: 1;
+  }
+  12%,
+  33%,
+  55%,
+  72%,
+  89% {
+    opacity: 0.78;
+  }
+}
+
+/* ── 3) 凸面ガラスの湾曲 ── */
+.crt-overlay__curvature {
+  position: absolute;
+  inset: -1px;
+  border-radius: 22px / 48px;
+  box-shadow:
+    inset 0 0 140px 20px oklch(0% 0 0 / 0.55),
+    inset 0 0 60px 10px oklch(0% 0 0 / 0.35);
+}
+
+/* ── 4) 角落ち ── */
+.crt-overlay__vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 120% 90% at 50% 50%,
+    transparent 50%,
+    oklch(0% 0 0 / 0.4) 85%,
+    oklch(0% 0 0 / 0.75) 100%
+  );
+}
+
+/* ── reduced-motion: フリッカーを止める ── */
+@media (prefers-reduced-motion: reduce) {
+  .crt-overlay__flicker {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  .blink {
+    animation: none;
+  }
+}
+
+/* ── フォスファーテキスト ── */
+.phosphor-text {
+  color: var(--phosphor-green);
+  text-shadow:
+    0 0 4px var(--phosphor-green-glow),
+    0 0 12px color-mix(in oklch, var(--phosphor-green) 40%, transparent),
+    0 0 24px color-mix(in oklch, var(--phosphor-green) 20%, transparent);
+}
+
+.phosphor-amber {
+  color: var(--phosphor-amber);
+  text-shadow:
+    0 0 4px var(--phosphor-amber-glow),
+    0 0 12px color-mix(in oklch, var(--phosphor-amber) 40%, transparent);
+}
+
+/* ── グリッチ発動中の差し色 ── */
+.glitch-inject {
+  transition: color 0.1s;
+}
+
+.glitch-inject.is-glitching {
+  color: var(--phosphor-corrupt);
+  filter: blur(0.3px);
+  text-shadow:
+    0 0 4px var(--phosphor-corrupt),
+    0 0 12px color-mix(in oklch, var(--phosphor-corrupt) 40%, transparent);
+}

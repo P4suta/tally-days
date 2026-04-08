@@ -1,0 +1,58 @@
+/*
+ * tokens.css — グローバル CSS 変数 (色・フォント・モーション)。
+ *
+ * 色は OKLCH ベース。led board の流儀を踏襲し、純黒・純色を避けて
+ * 「ハウジング素材の質感」と「フォスファー残光の柔らかい発色」を表現する。
+ * 緑フォスファー (Hue ≈ 150) を主役に、琥珀フォスファー (Hue ≈ 75) と
+ * グリッチ赤 (Hue ≈ 25) を差し色として用意する。
+ */
+:root {
+  color-scheme: dark;
+
+  /* ─── 背景・パネル・境界 ─── */
+  --bg: oklch(10% 0.02 260);
+  --bg-deep: oklch(6% 0.015 260);
+  --panel: oklch(14% 0.03 260);
+  --panel-soft: oklch(12% 0.025 260);
+  --border: oklch(28% 0.04 260);
+  --border-soft: oklch(22% 0.035 260);
+
+  /* ─── フォスファー (緑系メイン) ─── */
+  --phosphor-green: oklch(82% 0.18 150);
+  --phosphor-green-bright: oklch(92% 0.22 150);
+  --phosphor-green-glow: oklch(90% 0.22 150);
+  --phosphor-green-dim: oklch(60% 0.12 150);
+
+  /* ─── フォスファー (琥珀系アクセント) ─── */
+  --phosphor-amber: oklch(82% 0.18 75);
+  --phosphor-amber-glow: oklch(90% 0.2 75);
+  --phosphor-amber-dim: oklch(60% 0.12 75);
+
+  /* ─── 異常系 (グリッチ赤) ─── */
+  --phosphor-corrupt: oklch(65% 0.24 25);
+  --phosphor-corrupt-dim: oklch(45% 0.15 25);
+
+  /* ─── テキスト ─── */
+  --text: oklch(82% 0.06 145);
+  --text-bright: oklch(92% 0.08 145);
+  --text-dim: oklch(50% 0.04 145);
+  --text-faint: oklch(38% 0.03 145);
+
+  /* ─── アクセント (= 緑フォスファー) ─── */
+  --accent: var(--phosphor-green);
+  --accent-dim: var(--phosphor-green-dim);
+
+  /* ─── フォント ─── */
+  --font-display: "DotGothic16", "Zen Kaku Gothic New", sans-serif;
+  --font-body: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
+  --font-pixel: "Press Start 2P", monospace;
+
+  /* ─── モーション (Apple HIG イージング) ─── */
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-emphasis: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ─── サイズ ─── */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+}

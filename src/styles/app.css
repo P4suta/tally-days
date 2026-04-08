@@ -1,0 +1,280 @@
+/*
+ * app.css — レイアウトとパネル枠。
+ *
+ * 草案 HTML のレイアウト (max-width 860px の縦並びパネル) を踏襲しつつ、
+ * CRT 風の文脈 (走査線オーバーレイの下に置かれる) に合うように調整。
+ * 背景は body ではなく `.app-shell` に持たせて、CRT overlay の curvature
+ * 層と分離する。
+ */
+
+.app-shell {
+  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 50% 30%, oklch(13% 0.025 260) 0%, var(--bg-deep) 80%), var(--bg);
+  padding: 24px 16px;
+  /* CRT overlay より下のレイヤ */
+  z-index: 0;
+}
+
+.app-container {
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ─── ヘッダ ─── */
+.header {
+  text-align: center;
+  margin-bottom: 8px;
+  padding-top: 8px;
+}
+
+.header__title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 4vw, 2.2rem);
+  letter-spacing: 4px;
+  color: var(--phosphor-green);
+  text-shadow:
+    0 0 4px var(--phosphor-green-glow),
+    0 0 12px color-mix(in oklch, var(--phosphor-green) 45%, transparent),
+    0 0 28px color-mix(in oklch, var(--phosphor-green) 22%, transparent);
+  margin-bottom: 6px;
+}
+
+.header__version {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ─── 共通パネル ─── */
+.panel {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 oklch(100% 0 0 / 0.04),
+    0 2px 12px oklch(0% 0 0 / 0.4);
+}
+
+.panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklch, var(--phosphor-green) 60%, transparent),
+    transparent
+  );
+  opacity: 0.4;
+}
+
+/* ─── SAVE SLOT (BirthdayInput) ─── */
+.save-slot__header {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.save-slot__label {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--phosphor-green);
+  letter-spacing: 1px;
+}
+
+.blink {
+  display: inline-block;
+  color: var(--phosphor-green);
+  animation: blink 1.2s step-end infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.save-slot__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.save-slot__field-label {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--text-dim);
+}
+
+.save-slot__row input[type="date"] {
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  padding: 6px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-bright);
+  outline: none;
+  transition: border-color 0.15s var(--ease-standard);
+}
+
+.save-slot__row input[type="date"]:focus,
+.save-slot__row input[type="date"]:focus-visible {
+  border-color: var(--phosphor-green);
+  outline: none;
+}
+
+.save-slot__row input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.6) sepia(1) hue-rotate(100deg);
+  cursor: pointer;
+}
+
+.save-slot__row button {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  padding: 6px 20px;
+  background: color-mix(in oklch, var(--phosphor-green) 25%, var(--bg));
+  border: 1px solid var(--phosphor-green);
+  border-radius: var(--radius-sm);
+  color: var(--text-bright);
+  cursor: pointer;
+  transition: all 0.15s var(--ease-standard);
+}
+
+.save-slot__row button:hover {
+  background: var(--phosphor-green);
+  color: var(--bg);
+  text-shadow: none;
+}
+
+/* ─── エラーメッセージ ─── */
+.app-error {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  color: var(--phosphor-corrupt);
+  padding: 10px 14px;
+  background: color-mix(in oklch, var(--phosphor-corrupt) 8%, transparent);
+  border: 1px solid color-mix(in oklch, var(--phosphor-corrupt) 30%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+/* ─── Status (DAYS SURVIVED + 経過年/月/週/時間) ─── */
+.status-panel__main {
+  text-align: center;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.status-panel__main-num {
+  font-family: var(--font-pixel);
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  color: var(--phosphor-green);
+  letter-spacing: 3px;
+  text-shadow:
+    0 0 6px var(--phosphor-green-glow),
+    0 0 18px color-mix(in oklch, var(--phosphor-green) 55%, transparent),
+    0 0 36px color-mix(in oklch, var(--phosphor-green) 30%, transparent);
+}
+
+.status-panel__main-label {
+  font-family: var(--font-pixel);
+  font-size: 0.55rem;
+  color: var(--text-dim);
+  margin-top: 8px;
+  letter-spacing: 3px;
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 28px;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 500px) {
+  .status-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.status-grid__label {
+  color: var(--text-dim);
+}
+
+.status-grid__value {
+  color: var(--text-bright);
+  text-align: right;
+  text-shadow: 0 0 6px color-mix(in oklch, var(--phosphor-green) 30%, transparent);
+}
+
+/* ─── Tally Section ─── */
+.tally-section .panel {
+  padding: 16px;
+}
+
+.tally-section__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  color: var(--text-dim);
+}
+
+.tally-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: oklch(0% 0 0 / 0.35);
+  border: 1px solid var(--border-soft);
+}
+
+.tally-canvas {
+  display: block;
+  width: 100%;
+}
+
+/* ─── System Log ─── */
+.system-log {
+  background: color-mix(in oklch, var(--phosphor-corrupt) 4%, var(--panel));
+  border: 1px solid color-mix(in oklch, var(--phosphor-corrupt) 18%, var(--border));
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+
+.system-log__label {
+  font-family: var(--font-pixel);
+  font-size: 0.5rem;
+  color: var(--phosphor-corrupt-dim);
+  margin-bottom: 6px;
+  letter-spacing: 1.5px;
+}
+
+.system-log__line {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  color: var(--phosphor-corrupt-dim);
+  line-height: 1.6;
+  opacity: 0.78;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
