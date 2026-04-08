@@ -10,12 +10,12 @@ export interface TallyCanvasProps {
 }
 
 const DEFAULTS = {
-  groupWidth: 28,
-  groupHeight: 34,
-  gapX: 7,
-  gapY: 5,
-  padX: 10,
-  padY: 10,
+  groupWidth: 32,
+  groupHeight: 38,
+  gapX: 9,
+  gapY: 6,
+  padX: 12,
+  padY: 12,
 } as const;
 
 /**

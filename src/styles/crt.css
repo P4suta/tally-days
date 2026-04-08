@@ -1,10 +1,11 @@
 /*
- * crt.css — CRT モニター風 4 層 overlay と phosphor テキスト用ユーティリティ。
+ * crt.css — CRT モニター風 5 層 overlay と phosphor テキスト用ユーティリティ。
  *
  * すべて pointer-events: none で position: fixed inset:0、z-index 100 に貼られる。
  * Canvas 自体には CSS フィルタを掛けないので、Canvas 描画コストは増えない。
  *
  * Layers (下から上):
+ *   0. __noise      — SVG fractalNoise の grain (overlay 合成)
  *   1. __scanlines  — 横 2px 間隔の暗線 (multiply 合成)
  *   2. __flicker    — radial-gradient + screen 合成 + 不規則な opacity アニメ
  *   3. __curvature  — inset box-shadow による凸面ガラス感
@@ -21,6 +22,15 @@
   overflow: hidden;
 }
 
+/* ── 0) ノイズグレイン ── */
+.crt-overlay__noise {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/></svg>");
+  opacity: 0.08;
+  mix-blend-mode: overlay;
+}
+
 /* ── 1) 走査線 ── */
 .crt-overlay__scanlines {
   position: absolute;
@@ -29,11 +39,11 @@
     to bottom,
     oklch(0% 0 0 / 0) 0,
     oklch(0% 0 0 / 0) 2px,
-    oklch(0% 0 0 / 0.35) 3px,
+    oklch(0% 0 0 / 0.4) 3px,
     oklch(0% 0 0 / 0) 4px
   );
   mix-blend-mode: multiply;
-  opacity: 0.55;
+  opacity: 0.62;
 }
 
 /* ── 2) フリッカー ── */

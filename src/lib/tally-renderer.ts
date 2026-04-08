@@ -105,17 +105,17 @@ export function renderTally(
     const alpha = isFresh ? Math.min(1, baseAlpha + 0.2) : baseAlpha;
 
     ctx.strokeStyle = `hsla(${hue}, 35%, ${light}%, ${alpha})`;
-    ctx.lineWidth = 1.6 + r * 0.6;
+    ctx.lineWidth = 1.9 + r * 0.7;
 
     if (isFresh && opts.trailLength > 0) {
-      ctx.shadowColor = `hsla(${hue}, 60%, ${light + 10}%, 0.6)`;
-      ctx.shadowBlur = 6;
+      ctx.shadowColor = `hsla(${hue}, 65%, ${light + 12}%, 0.7)`;
+      ctx.shadowBlur = 8;
     } else {
       ctx.shadowBlur = 0;
     }
 
-    const stickSpacing = 6.2;
-    const stickStartX = x + 2;
+    const stickSpacing = 7.2;
+    const stickStartX = x + 3;
 
     for (let s = 0; s < stickCount; s++) {
       const sx = stickStartX + s * stickSpacing;
@@ -136,7 +136,7 @@ export function renderTally(
     if (hasSlash) {
       const r3 = seededRandom(g * 100 + 7);
       ctx.save();
-      ctx.lineWidth = 1.4 + r3 * 0.5;
+      ctx.lineWidth = 1.7 + r3 * 0.6;
       ctx.strokeStyle = `hsla(${hue + 10}, 40%, ${light + 5}%, ${alpha * 0.9})`;
       ctx.beginPath();
       ctx.moveTo(x - 1, y + opts.groupHeight * 0.78 - r3 * 3);

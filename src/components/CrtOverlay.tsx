@@ -11,6 +11,7 @@ import type { Component } from 'solid-js';
 export const CrtOverlay: Component = () => {
   return (
     <div class="crt-overlay" aria-hidden="true">
+      <div class="crt-overlay__noise" />
       <div class="crt-overlay__scanlines" />
       <div class="crt-overlay__flicker" />
       <div class="crt-overlay__curvature" />

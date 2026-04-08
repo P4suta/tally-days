@@ -46,6 +46,7 @@
   --font-display: "DotGothic16", "Zen Kaku Gothic New", sans-serif;
   --font-body: "Zen Kaku Gothic New", "Hiragino Sans", sans-serif;
   --font-pixel: "Press Start 2P", monospace;
+  --font-mono: "VT323", "Cascadia Mono", "Courier New", monospace;
 
   /* ─── モーション (Apple HIG イージング) ─── */
   --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);

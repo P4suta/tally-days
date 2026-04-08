@@ -35,6 +35,16 @@ const ERROR_TEMPLATES = [
   'WARN: consciousness.dll loaded from untrusted source',
   'ERR: player.future - ENOENT: no such file or directory',
   'FATAL: stack overflow in recursion: meaning_of_life()',
+  'WARN: cycle_index out of bounds - using NaN',
+  'ERR: respawn_point not set - permadeath enforced',
+  'INFO: save_slot[0xFF] mounted (read-only)',
+  'FATAL: cannot determine current_cycle - falling back to NaN',
+  'ERR: soul_integrity_check returned 0x{H}{H} - retry impossible',
+  'WARN: timeline coherence at {D}{D}.{D}% - continuing anyway',
+  'ERR: birthdate.hash mismatch (got NaN, expected NaN)',
+  'INFO: respawn token consumed (now: 0/0)',
+  'WARN: ego_module loaded with --no-verify',
+  'FATAL: identity_lookup returned undefined for self',
 ] as const;
 
 const HEX_CHARS = '0123456789ABCDEF';
