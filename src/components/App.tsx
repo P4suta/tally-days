@@ -6,7 +6,7 @@ import { CrtOverlay } from './CrtOverlay';
 import { Header } from './Header';
 import { Status } from './Status';
 import { SystemLog } from './SystemLog';
-import { TallyCanvas } from './TallyCanvas';
+import { TallyBook } from './TallyBook';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -141,7 +141,7 @@ export const App: Component = () => {
                     {structure().days.toLocaleString()}日 {'// 1day = 1stick'}
                   </span>
                 </div>
-                <TallyCanvas structure={structure()} baseHue={140} trailLength={3} />
+                <TallyBook structure={structure()} baseHue={140} trailLength={3} />
               </div>
             </section>
             <SystemLog />

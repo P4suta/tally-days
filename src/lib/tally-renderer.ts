@@ -9,21 +9,20 @@ export interface TallyRenderOptions {
   readonly height: number;
   /** 描画ループ内では使わないが、呼び出し側が ctx.setTransform 用に保持する想定。 */
   readonly dpr: number;
-  /** 1 グループ (5 本) の幅 (px)。草案デフォルト 28。 */
+  /** 1 グループ (5 本) の幅 (px)。 */
   readonly groupWidth: number;
-  /** 1 グループの高さ (px)。草案デフォルト 34。 */
+  /** 1 グループの高さ (px)。 */
   readonly groupHeight: number;
-  /** グループ間の横スペース (px)。草案デフォルト 7。 */
+  /** グループ間の横スペース (px)。 */
   readonly gapX: number;
-  /** グループ間の縦スペース (px)。草案デフォルト 5。 */
+  /** グループ間の縦スペース (px)。 */
   readonly gapY: number;
-  /** 左右パディング (px)。草案デフォルト 10。 */
+  /** 左右パディング (px)。 */
   readonly padX: number;
-  /** 上下パディング (px)。草案デフォルト 10。 */
+  /** 上下パディング (px)。 */
   readonly padY: number;
   /**
    * フォスファー基底色相 (HSL hue)。緑=140, 琥珀=40 相当。
-   * 草案は緑系 140 を採用。
    */
   readonly baseHue: number;
   /**
@@ -31,6 +30,16 @@ export interface TallyRenderOptions {
    * 「最近書いたばかりの線がまだ光っている」という CRT らしい演出。
    */
   readonly trailLength: number;
+  /**
+   * 描画開始グループインデックス (0-indexed, 含む)。デフォルト 0。
+   * Round 3 で TallyBook がページごとの部分描画に使う。
+   */
+  readonly groupStart?: number;
+  /**
+   * 描画終了グループインデックス (0-indexed, 含まない)。
+   * デフォルトは structure.totalGroups。
+   */
+  readonly groupEnd?: number;
 }
 
 /** layoutTally が返すレイアウト計算結果。 */
@@ -45,11 +54,15 @@ export interface TallyLayout {
  * Canvas の cols/rows と必要な高さを計算する純粋関数。
  *
  * `width` と padding/gap/groupWidth から 1 行に何個並ぶかを決め、
- * それをもとに行数と総高さを返す。`structure.totalGroups === 0` の
- * ときは最低 1 行分の高さを返す (空状態でも空の Canvas が見えるように)。
+ * それをもとに行数と総高さを返す。`visibleCount === 0` のときは
+ * 最低 1 行分の高さを返す (空状態でも空の Canvas が見えるように)。
+ *
+ * Round 3 で第 1 引数を `TallyStructure` から `visibleCount: number`
+ * に変更した。これにより TallyBook が「ページサイズ固定 (= 73 グループ
+ * 分の枠)」のレイアウトを取れる。最終ページが部分的でも枠は同じ。
  */
 export function layoutTally(
-  structure: TallyStructure,
+  visibleCount: number,
   opts: Pick<
     TallyRenderOptions,
     'width' | 'groupWidth' | 'groupHeight' | 'gapX' | 'gapY' | 'padX' | 'padY'
@@ -57,38 +70,55 @@ export function layoutTally(
 ): TallyLayout {
   const usable = opts.width - opts.padX * 2 + opts.gapX;
   const cols = Math.max(1, Math.floor(usable / (opts.groupWidth + opts.gapX)));
-  const rows = Math.max(1, Math.ceil(Math.max(1, structure.totalGroups) / cols));
+  const rows = Math.max(1, Math.ceil(Math.max(1, visibleCount) / cols));
   const canvasHeight = opts.padY * 2 + rows * opts.groupHeight + (rows - 1) * opts.gapY;
   return { cols, rows, canvasHeight };
 }
 
 /**
- * 1 フレーム分の tally を Canvas に描く純粋関数。
+ * Canvas に tally を描く純粋関数。
  *
  * `ctx` は呼び出し側で `setTransform(dpr, 0, 0, dpr, 0, 0)` 済みであること。
  * structure と options が同じなら毎回まったく同じ絵が描かれる
  * (seededRandom が決定論的なため)。
+ *
+ * Round 3 から `groupStart` / `groupEnd` で部分描画に対応し、TallyBook が
+ * 73 グループ単位 (= 1歳 = 1ページ) でめくれるようになった。色 seed には
+ * **グローバル** インデックス (グループの絶対位置) を使うので、ページが
+ * 変わっても色が変わらない (=「同じ日の刻みは同じ色のまま」)。
+ *
+ * Canvas のクリア範囲は `opts.height` を使う。layout を呼び出し側で計算
+ * してから渡す前提。
  */
 export function renderTally(
   ctx: CanvasRenderingContext2D,
   structure: TallyStructure,
   opts: TallyRenderOptions,
 ): void {
-  const layout = layoutTally(structure, opts);
-  ctx.clearRect(0, 0, opts.width, layout.canvasHeight);
+  ctx.clearRect(0, 0, opts.width, opts.height);
 
   if (structure.totalGroups === 0) {
     return;
   }
 
+  const startG = Math.max(0, opts.groupStart ?? 0);
+  const endG = Math.min(opts.groupEnd ?? structure.totalGroups, structure.totalGroups);
+  const visibleCount = Math.max(0, endG - startG);
+  if (visibleCount === 0) return;
+
+  // ローカル (ページ内) のレイアウト。ページ枠の中で描画する。
+  const layout = layoutTally(endG - startG, opts);
+
   ctx.lineCap = 'round';
 
-  // 直近 trailLength 組の最初のインデックス。fresh なら shadowBlur を乗せる。
+  // 「直近の組」判定はグローバルで行う (現在のページに最終組が含まれる時のみ
+  // フォスファー残光が乗る。過去ページには乗らない)。
   const freshFromIndex = Math.max(0, structure.totalGroups - opts.trailLength);
 
-  for (let g = 0; g < structure.totalGroups; g++) {
-    const col = g % layout.cols;
-    const row = Math.floor(g / layout.cols);
+  for (let i = 0; i < visibleCount; i++) {
+    const g = i + startG; // グローバル: 色 seed・isPartial 判定に使う
+    const col = i % layout.cols;
+    const row = Math.floor(i / layout.cols);
     const x = opts.padX + col * (opts.groupWidth + opts.gapX);
     const y = opts.padY + row * (opts.groupHeight + opts.gapY);
 
